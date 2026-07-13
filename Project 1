@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Design Assistant</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f4f6f8;
+        }
+
+        .app {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 24px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #result {
+            margin-top: 25px;
+            padding: 15px;
+            background: #eef3f7;
+            border-radius: 6px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <h1>Network Design Assistant</h1>
+        <p>Enter the basic network requirements.</p>
+
+        <label for="users">Number of users</label>
+        <input id="users" type="number" min="1" placeholder="Example: 250">
+
+        <label for="redundancy">Is redundancy required?</label>
+        <select id="redundancy">
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+        </select>
+
+        <label for="voip">Will the network support VoIP?</label>
+        <select id="voip">
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+        </select>
+
+        <button id="generateButton">Generate Recommendation</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const generateButton = document.getElementById("generateButton");
+
+        generateButton.addEventListener("click", generateDesign);
+
+        function generateDesign() {
+            const users = Number(document.getElementById("users").value);
+            const redundancy = document.getElementById("redundancy").value;
+            const voip = document.getElementById("voip").value;
+            const result = document.getElementById("result");
+
+            if (!Number.isInteger(users) || users < 1) {
+                result.style.display = "block";
+                result.innerHTML = "<strong>Please enter a valid number of users.</strong>";
+                return;
+            }
+
+            const recommendations = [];
+
+            if (users <= 50) {
+                recommendations.push("Use a simple core/access design.");
+            } else if (users <= 500) {
+                recommendations.push("Consider a collapsed-core design with Layer 3 switching.");
+            } else {
+                recommendations.push("Consider separate core, distribution, and access layers.");
+            }
+
+            if (redundancy === "yes") {
+                recommendations.push("Use redundant core switches and redundant uplinks.");
+                recommendations.push("Use a dynamic routing protocol such as OSPF.");
+            }
+
+            if (voip === "yes") {
+                recommendations.push("Create a dedicated voice VLAN.");
+                recommendations.push("Implement QoS to prioritize voice traffic.");
+            }
+
+            result.style.display = "block";
+            result.innerHTML = `
+                <h2>Recommended Characteristics</h2>
+                <ul>
+                    ${recommendations.map(item => `<li>${item}</li>`).join("")}
+                </ul>
+            `;
+        }
+    </script>
+</body>
+</html>
